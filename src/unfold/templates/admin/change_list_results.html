@@ -12,7 +12,7 @@
             {% include 'unfold/helpers/change_list_headers.html' %}
 
             {% for result in results %}
-                <tbody class="relative {% cycle '' 'bg-base-50 dark:bg-white/[.02]' %}" x-data="{rowOpen: false}" {% if cl.model_admin.ordering_field %}x-sort:item{% endif %}>
+                <tbody class="relative {% cycle '' 'bg-base-50 dark:bg-white/[.02]' %}" {% if cl.model_admin.list_sections|length > 0 %}x-data="{rowOpen: false}"{% endif %} {% if cl.model_admin.ordering_field %}x-sort:item{% endif %}>
                     {% if result.form and result.form.non_field_errors %}
                         <tr>
                             <td class="text-left" colspan="{{ result|length }}">

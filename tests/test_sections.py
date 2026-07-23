@@ -8,7 +8,9 @@ from django.urls import reverse_lazy
 def test_sections_template(admin_client):
     response = admin_client.get(reverse_lazy("admin:example_sectionuser_changelist"))
     assert response.status_code == HTTPStatus.OK
-    assert "Section template successfully rendered" in response.content.decode()
+    content = response.content.decode()
+    assert "Section template successfully rendered" in content
+    assert 'x-data="{rowOpen: false}"' in content
 
 
 @pytest.mark.django_db
@@ -17,3 +19,10 @@ def test_sections_related_table(admin_client):
     assert response.status_code == HTTPStatus.OK
     assert "Related log entries" in response.content.decode()
     assert "No data" in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_changelist_rows_without_sections_do_not_initialize_alpine(admin_client):
+    response = admin_client.get(reverse_lazy("admin:example_user_changelist"))
+    assert response.status_code == HTTPStatus.OK
+    assert 'x-data="{rowOpen: false}"' not in response.content.decode()

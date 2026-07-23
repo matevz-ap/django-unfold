@@ -23,7 +23,10 @@ classifiers = [
     "Environment :: Web Environment",
     "Intended Audience :: Developers",
 ]
-dependencies = ["django>=5.2"]
+dependencies = [
+    "django>=5.2",
+    "pre-commit>=4.6.1",
+]
 
 [project.urls]
 Homepage = "https://unfoldadmin.com"
@@ -53,6 +56,10 @@ dev = [
     "tox==4.53.0",
     "six==1.17.0",
     "psycopg[binary]==3.3.4",
+]
+comparison = [
+    "django>=6.0,<6.1",
+    "django-grappelli==5.0.0",
 ]
 
 [tool.uv]

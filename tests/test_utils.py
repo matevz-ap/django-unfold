@@ -1,10 +1,51 @@
 import sys
 
+import pytest
+from django.db import models
+from django.utils.safestring import SafeString
 from django.utils.translation import override
 from djmoney.models.fields import MoneyField
 from djmoney.money import Money
 
 from unfold.utils import display_for_field, prettify_json, prettify_traceback
+
+
+@pytest.mark.parametrize(
+    ("value", "title", "icon", "classes"),
+    [
+        (
+            None,
+            "Unknown",
+            "check_indeterminate_small",
+            "bg-base-200 text-base-600",
+        ),
+        (
+            "",
+            "Unknown",
+            "check_indeterminate_small",
+            "bg-base-200 text-base-600",
+        ),
+        (
+            True,
+            "True",
+            "check_small",
+            "bg-green-100 text-green-700",
+        ),
+        (
+            False,
+            "False",
+            "close_small",
+            "bg-red-100 text-red-700",
+        ),
+    ],
+)
+def test_display_for_field_boolean(value, title, icon, classes):
+    result = display_for_field(value, models.BooleanField(), empty_value_display="-")
+
+    assert isinstance(result, SafeString)
+    assert f'title="{title}"' in result
+    assert icon in result
+    assert classes in result
 
 
 def test_display_for_field_money():

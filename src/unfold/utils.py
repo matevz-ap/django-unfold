@@ -13,6 +13,7 @@ from django.utils.hashable import make_hashable
 from django.utils.html import format_html
 from django.utils.module_loading import import_string
 from django.utils.safestring import SafeString, SafeText, mark_safe
+from django.utils.translation import gettext as _
 
 from unfold.exceptions import UnfoldException
 from unfold.settings import get_config
@@ -25,8 +26,28 @@ except ImportError:
     Money: type[Money] | None = None
 
 
-def _boolean_icon(field_val: Any) -> str:
-    return render_to_string("unfold/helpers/boolean.html", {"value": field_val})
+def _boolean_icon(field_val: Any) -> SafeString:
+    if field_val == "" or field_val is None:
+        classes = "bg-base-200 text-base-600 dark:bg-base-500/20 dark:text-base-200"
+        title = _("Unknown")
+        icon = "check_indeterminate_small"
+    elif field_val:
+        classes = "bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400"
+        title = _("True")
+        icon = "check_small"
+    else:
+        classes = "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400"
+        title = _("False")
+        icon = "close_small"
+
+    return format_html(
+        '<div class="inline-flex font-semibold items-center justify-center '
+        "leading-normal h-6 w-6 !rounded-full uppercase whitespace-nowrap {}"
+        '" title="{}"><span class="material-symbols-outlined">{}</span></div>',
+        classes,
+        title,
+        icon,
+    )
 
 
 def display_for_header(value: Iterable, empty_value_display: str) -> SafeText:
