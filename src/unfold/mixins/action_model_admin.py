@@ -23,6 +23,7 @@ class ActionModelAdminMixin(ModelAdmin):
     actions_detail = ()  # Displayed in changeform at the top
     actions_detail_hide_default = False
     actions_submit_line = ()  # Displayed in changeform in the submit line (form buttons)
+    actions_row_object_id_placeholder = "__unfold_object_id__"
 
     def changelist_view(
         self, request: HttpRequest, extra_context: dict[str, Any] | None = None
@@ -37,6 +38,7 @@ class ActionModelAdminMixin(ModelAdmin):
         for action in self.get_actions_row(request):
             action_attrs = deepcopy(action.method.attrs)
             extra_options = deepcopy(action.method.extra_options)
+            raw_path = f"{self.admin_site.name}:{action.action_name}"
 
             actions_row.append(
                 {
@@ -49,7 +51,12 @@ class ActionModelAdminMixin(ModelAdmin):
                     ),
                     # This is just a path name as string and in template is used in {% url %} tag
                     # with custom instance pk value
-                    "raw_path": f"{self.admin_site.name}:{action.action_name}",
+                    "raw_path": raw_path,
+                    # Dropdown actions are rendered once for the whole changelist. The
+                    # clicked row's object ID replaces this placeholder in the browser.
+                    "path": reverse(
+                        raw_path, args=(self.actions_row_object_id_placeholder,)
+                    ),
                 }
             )
 

@@ -246,11 +246,19 @@ def test_actions_row_anonymous(client, admin_user):
 
 @pytest.mark.django_db
 def test_actions_row(client, admin_user):
+    expected_row_count = 3
+    User.objects.create_user(username="row-action-user-1")
+    User.objects.create_user(username="row-action-user-2")
     client.force_login(admin_user)
     response = client.get(reverse_lazy("admin:example_actionuser_changelist"))
 
     assert response.status_code == HTTPStatus.OK
-    assert "Changelist row action" in response.content.decode()
+    content = response.content.decode()
+    assert "Changelist row action" in content
+    assert content.count('x-data="rowActions()"') == 1
+    assert content.count('x-anchor.bottom-end.offset.4="rowActionsTrigger"') == 1
+    assert content.count('x-on:click="toggleRowActions($event)"') == expected_row_count
+    assert content.count("__unfold_object_id__/changelist_row_action/") == 1
 
     response = client.get(
         reverse_lazy(

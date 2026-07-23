@@ -32,6 +32,49 @@ function getCurrentTab() {
 	return fragment;
 }
 
+function rowActions() {
+	const objectIdPlaceholder = "__unfold_object_id__";
+
+	return {
+		rowActionsOpen: false,
+		rowActionsTrigger: null,
+		rowActionsObjectId: "",
+		toggleRowActions(event) {
+			const trigger = event.currentTarget;
+
+			if (this.rowActionsOpen && this.rowActionsTrigger === trigger) {
+				this.closeRowActions();
+				return;
+			}
+
+			this.rowActionsOpen = false;
+			this.rowActionsTrigger = trigger;
+			this.rowActionsObjectId = trigger.dataset.objectId;
+			window.setTimeout(() => {
+				this.rowActionsOpen = true;
+				this.$nextTick(() => {
+					const dropdown = document.getElementById("row-actions-dropdown");
+
+					if (dropdown && window.htmx) {
+						window.htmx.process(dropdown);
+					}
+				});
+			}, 0);
+		},
+		closeRowActions() {
+			this.rowActionsOpen = false;
+		},
+		rowActionUrl(urlTemplate) {
+			const objectId = encodeURIComponent(this.rowActionsObjectId).replaceAll(
+				"%2F",
+				"/",
+			);
+
+			return urlTemplate.replace(objectIdPlaceholder, objectId);
+		},
+	};
+}
+
 /*************************************************************
  * Switch theme
  *************************************************************/
