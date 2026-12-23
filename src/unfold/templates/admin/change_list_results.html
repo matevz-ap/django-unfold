@@ -53,7 +53,7 @@
 
                                 <div class="grid gap-3 {{ cl.model_admin.list_sections_classes }}">
                                     {% for section in cl.model_admin.list_sections %}
-                                        {% render_section cl.model_admin.list_sections|index:forloop.counter0 result.instance %}
+                                        {% render_section cl.model_admin.list_sections|index:forloop.counter0 result.instance forloop.counter0 %}
                                     {% endfor %}
                                 </div>
                             </td>

@@ -8,6 +8,7 @@ from django.contrib.admin import StackedInline as BaseStackedInline
 from django.contrib.admin import TabularInline as BaseTabularInline
 from django.contrib.admin import display, helpers
 from django.contrib.admin.options import InlineModelAdmin
+from django.contrib.admin.utils import unquote
 from django.contrib.admin.views.main import ERROR_FLAG
 from django.contrib.contenttypes.admin import (
     GenericStackedInline as BaseGenericStackedInline,
@@ -15,10 +16,12 @@ from django.contrib.contenttypes.admin import (
 from django.contrib.contenttypes.admin import (
     GenericTabularInline as BaseGenericTabularInline,
 )
+from django.core.exceptions import PermissionDenied
 from django.db.models import Model
 from django.forms import Media
-from django.http import HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse
 from django.urls import URLPattern, path
+from django.utils.module_loading import import_string
 from django.utils.safestring import SafeString, mark_safe
 from django.utils.translation import gettext_lazy as _
 from django.views import View
@@ -142,6 +145,32 @@ class ModelAdmin(
 
         return response
 
+    def list_section_view(
+        self, request: HttpRequest, object_id: str, index: int
+    ) -> HttpResponse:
+        """
+        Renders one lazy section from `list_sections` for the expanded changelist row
+        """
+        obj = self.get_object(request, unquote(object_id))
+
+        if not self.has_view_or_change_permission(request, obj):
+            raise PermissionDenied
+
+        try:
+            section_class = self.list_sections[index]  # ty: ignore[missing-attribute]
+        except IndexError as e:
+            raise Http404 from e
+
+        if isinstance(section_class, str):
+            section_class = import_string(section_class)
+
+        if obj is None or not section_class.lazy:
+            raise Http404
+
+        request.current_app = self.admin_site.name
+
+        return HttpResponse(section_class(request, obj).render())
+
     def get_list_display(self, request: HttpRequest) -> list | tuple:
         list_display = super().get_list_display(request)
 
@@ -204,11 +233,23 @@ class ModelAdmin(
             for action in self._get_base_actions_row()
         ]
 
+        list_section_urls = []
+
+        if getattr(self, "list_sections", None):
+            list_section_urls.append(
+                path(
+                    "<path:object_id>/section/<int:index>/",
+                    wrap(self.list_section_view),
+                    name=f"{self.opts.app_label}_{self.opts.model_name}_list_section",
+                )
+            )
+
         return (
             custom_urls
             + action_row_urls
             + actions_list_urls
             + action_detail_urls
+            + list_section_urls
             + urls
         )
 

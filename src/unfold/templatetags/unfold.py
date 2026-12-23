@@ -10,6 +10,7 @@ from django.contrib.admin.helpers import (
     Fieldset,
     InlineAdminFormSet,
 )
+from django.contrib.admin.utils import quote
 from django.contrib.admin.views.main import PAGE_VAR, ChangeList
 from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
 from django.contrib.auth.models import AbstractUser
@@ -197,10 +198,33 @@ def tab_list(context: RequestContext, page: str, opts: Options | None = None) ->
 
 @register.simple_tag(name="render_section", takes_context=True)
 def render_section(
-    context: RequestContext, section_class: type[BaseSection] | str, instance: Model
+    context: RequestContext,
+    section_class: type[BaseSection] | str,
+    instance: Model,
+    index: int | None = None,
 ) -> str:
     if isinstance(section_class, str):
         section_class: type[BaseSection] = import_string(section_class)
+
+    # Model admin of the dataset does not have its own urls so the section
+    # can't be loaded later
+    if (
+        section_class.lazy
+        and index is not None
+        and not hasattr(context["cl"], "is_dataset")
+    ):
+        cl = context["cl"]
+
+        return render_to_string(
+            "unfold/helpers/section_lazy.html",
+            context={
+                "url": reverse(
+                    f"admin:{cl.opts.app_label}_{cl.opts.model_name}_list_section",
+                    args=(quote(instance.pk), index),
+                    current_app=cl.model_admin.admin_site.name,
+                ),
+            },
+        )
 
     return section_class(context.request, instance).render()
 

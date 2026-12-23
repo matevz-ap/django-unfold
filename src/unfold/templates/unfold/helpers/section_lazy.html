@@ -1,0 +1,13 @@
+{% load i18n %}
+
+<div class="group flex items-center justify-center py-3"
+     hx-get="{{ url }}"
+     hx-trigger="intersect, click"
+     hx-swap="outerHTML ignoreTitle:true"
+     hx-sync="drop"
+     hx-status:4xx="swap:none"
+     hx-status:5xx="swap:none"
+     x-on:htmx:before:response="if ($event.detail.ctx.response.raw.redirected) { $event.preventDefault(); window.location.reload(); }">
+    <button type="button" class="cursor-pointer material-symbols-outlined group-[.htmx-request]:hidden" aria-label="{% trans "Reload" %}">refresh</button>
+    <span class="hidden material-symbols-outlined animate-spin group-[.htmx-request]:block">progress_activity</span>
+</div>

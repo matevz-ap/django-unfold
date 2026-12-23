@@ -354,6 +354,11 @@ class SomeTemplateSection(TemplateSection):
     template_name = "section_template.html"
 
 
+class LazyTagSection(TagSection):
+    lazy = True
+    verbose_name = "Lazy tags"
+
+
 @admin.register(SectionUser)
 class SectionUserAdmin(UserAdmin):
     form = UserChangeForm
@@ -362,6 +367,8 @@ class SectionUserAdmin(UserAdmin):
     list_sections = [
         SomeTemplateSection,
         RelatedTableSection,
+        LazyTagSection,
+        "example.admin.LazyTagSection",
     ]
 
 

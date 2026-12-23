@@ -9,6 +9,10 @@ from unfold.utils import display_for_field
 
 
 class BaseSection:
+    # Lazy section is not rendered with the changelist. Its content is loaded
+    # after the row is expanded for the first time.
+    lazy = False
+
     def __init__(self, request: HttpRequest, instance: Model) -> None:
         self.request = request
         self.instance = instance
